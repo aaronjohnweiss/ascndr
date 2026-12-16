@@ -11,7 +11,9 @@ export interface UserAction {
 }
 
 export const fetchUser = (dispatch: Dispatch<UserAction>) => {
+  console.log('fetchUser')
   authRef.onAuthStateChanged(user => {
+    console.log('onAuthStateChanged hook', { user })
     if (user) {
       dispatch({
         type: FETCH_USER,
@@ -24,14 +26,59 @@ export const fetchUser = (dispatch: Dispatch<UserAction>) => {
       })
     }
   })
+
+  authRef
+    .getRedirectResult()
+    .then(result => {
+      // The signed-in user info.
+      const user = result.user
+      console.log('received user redirect result:', { user })
+      if (user) {
+        dispatch({
+          type: FETCH_USER,
+          payload: user,
+        })
+      }
+    })
+    .catch(error => {
+      // Handle Errors here.
+      const errorCode = error.code
+      const errorMessage = error.message
+      // The email of the user's account used.
+      const email = error.customData.email
+      // The AuthCredential type that was used.
+      console.log('Auth error', { errorCode, errorMessage, email })
+    })
 }
 export type FetchUser = typeof fetchUser
 
-export const signIn = () => {
+export const signIn = (dispatch: Dispatch<UserAction>) => {
   authRef
-    .signInWithPopup(provider)
+    .signInWithRedirect(provider)
     .then(() => {
       // no-op
+      authRef
+        .getRedirectResult()
+        .then(result => {
+          // The signed-in user info.
+          const user = result.user
+          console.log('received user redirect result in signIn ref:', { user })
+          if (user) {
+            dispatch({
+              type: FETCH_USER,
+              payload: user,
+            })
+          }
+        })
+        .catch(error => {
+          // Handle Errors here.
+          const errorCode = error.code
+          const errorMessage = error.message
+          // The email of the user's account used.
+          const email = error.customData.email
+          // The AuthCredential type that was used.
+          console.log('Auth error', { errorCode, errorMessage, email })
+        })
     })
     .catch(error => {
       console.log(error)
