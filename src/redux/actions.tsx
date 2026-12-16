@@ -27,6 +27,36 @@ export const fetchUser = (dispatch: Dispatch<UserAction>) => {
 }
 export type FetchUser = typeof fetchUser
 
+export const signUpWithEmailAndPassword = async (
+  dispatch: Dispatch<UserAction>,
+  email: string,
+  password: string,
+) => {
+  const user = await authRef.createUserWithEmailAndPassword(email, password)
+
+  if (user.user) {
+    dispatch({
+      type: FETCH_USER,
+      payload: user.user,
+    })
+  }
+}
+
+export const signInWithEmailAndPassword = async (
+  dispatch: Dispatch<UserAction>,
+  email: string,
+  password: string,
+) => {
+  const user = await authRef.signInWithEmailAndPassword(email, password)
+
+  if (user.user) {
+    dispatch({
+      type: FETCH_USER,
+      payload: user.user,
+    })
+  }
+}
+
 export const signIn = () => {
   authRef
     .signInWithPopup(provider)

@@ -44,12 +44,22 @@ export interface Field<T> {
         accept?: string
       }
     | {
-        type: 'number' | 'text' | 'checkbox'
+        type: 'number' | 'text' | 'checkbox' | 'password'
       }
 }
-interface Props<T> {
-  handleClose: () => void
+
+interface AsyncSubmit<T> {
+  handleSubmitAsync: (data: T) => Promise<ValidationError[] | void>
+  handleSubmit?: never
+}
+
+interface SyncSubmit<T> {
   handleSubmit: (data: T) => void
+  handleSubmitAsync?: never
+}
+
+type Props<T> = {
+  handleClose: () => void
   handleDelete?: () => void
   show: boolean
   fields: Field<T>[]
@@ -58,10 +68,11 @@ interface Props<T> {
   submitText?: string
   validateState?: (data: T) => ValidationError[]
   initialValues?: object
-}
+} & (AsyncSubmit<T> | SyncSubmit<T>)
 const EntityModal = <T,>({
   handleClose,
   handleSubmit,
+  handleSubmitAsync,
   handleDelete,
   show,
   fields,
@@ -115,12 +126,16 @@ const EntityModal = <T,>({
 
   const onCheckboxChange = id => evt => onChange(id)(evt.target.checked)
 
-  const onSubmit = () => {
+  const onSubmit = async () => {
     const failedValidations = checkValidation()
     setDoHotValidation(true)
 
     if (failedValidations.length === 0) {
-      handleSubmit(data)
+      if (handleSubmit) handleSubmit(data)
+      else {
+        const validationErrors = await handleSubmitAsync(data)
+        setValidationErrors(prev => [...prev, ...(validationErrors ?? [])])
+      }
     }
   }
 
