@@ -16,13 +16,6 @@ import {
 import { getEmailPasswordErrorMessage } from '../helpers/emailPasswordError'
 import { FaClipboardUser } from 'react-icons/fa6'
 
-const ERRORS = {
-  'auth/invalid-credential': 'Invalid email or password.',
-  'auth/email-already-in-use': 'Unable to create account with that email.',
-  'auth/weak-password': 'Password must be at least 6 characters.',
-  'auth/wrong-password': 'Incorrect password',
-}
-
 const SignIn = () => {
   const history = useHistory()
   const dispatch = useAppDispatch()
